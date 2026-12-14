@@ -36,7 +36,8 @@ explain accuracy, output types, extensions and limits.
    releases. Its automation publishes the platform artifacts and registers a
    generated package named `CertPolySolve_jll`. This loads the right native library
    and its dependencies. The FLINT 3.6 dependency uses the same `~301.600.0`
-   compatibility series as Nemo 0.58. The loader must bring in Julia's GMP-compatible
+   compatibility series as Nemo 0.56.1 through 0.58.x. Earlier Nemo releases
+   require older FLINT builds. The loader must bring in Julia's GMP-compatible
    FLINT before the solver. An arbitrary system FLINT may require missing GMP symbols.
 3. **CertPolySolve.jl** is the Julia API. Only the JLL is a direct runtime dependency.
    Optional integrations load via package extensions. The project pins native 0.8.0
