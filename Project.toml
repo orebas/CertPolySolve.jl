@@ -1,0 +1,30 @@
+name = "CertPolySolve"
+uuid = "b8dfc695-3c2d-4ea0-9b54-6d19a4cd5631"
+version = "0.1.0"
+
+[deps]
+CertPolySolve_jll = "6781fd2b-27d5-500f-bcf4-880213520e17"
+
+[weakdeps]
+IntervalArithmetic = "d1acc4aa-44c8-5952-acd4-ba5d80a2a253"
+Nemo = "2edaba10-b0f1-5616-af89-8c11ac63239a"
+Polynomials = "f27b6e38-b328-58d1-80ce-0feddd5e7a45"
+
+[extensions]
+CertPolySolveIntervalArithmeticExt = "IntervalArithmetic"
+CertPolySolveNemoExt = "Nemo"
+CertPolySolvePolynomialsExt = "Polynomials"
+
+[compat]
+CertPolySolve_jll = "=0.8.0"
+IntervalArithmetic = "1"
+Nemo = "0.58"
+Polynomials = "4"
+Test = "1"
+julia = "1.10"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test", "IntervalArithmetic", "Nemo", "Polynomials"]

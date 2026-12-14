@@ -1,0 +1,79 @@
+# CertPolySolve Julia packaging preview
+
+## Try the preview locally
+
+The repository contains the wrapper source, a Linux x86-64 glibc binary, and the
+recipe for the native library. From the repository root with Julia 1.10 or later
+on the PATH, run
+
+```sh
+julia -i packaging/try.jl
+```
+
+The script uses a temporary environment and the packaged binary. Julia downloads
+its normal dependencies on first use. It prints the roots of x² − 2 and the
+multiplicity of the root of (x − 1)³, then leaves the REPL open.
+
+```julia
+CPS.roots([1, 0, 1])
+CPS.roots_with_multiplicities([-1, 3, -3, 1])
+CPS.realroots(BigFloat, [-2, 0, 1]; bits=200)
+CPS.solve([1, -2, 1]).regions
+```
+
+Use `julia packaging/try.jl --test` to run the test suite. It installs optional
+packages in Julia's test environment. [The API notes](../README.md)
+explain accuracy, output types, extensions and limits.
+
+## How the public installation would work
+
+1. **BinaryBuilder** compiles the pinned C++ source into a shared library for each
+   supported target. The [recipe](C/CertPolySolve/build_tarballs.jl) builds only
+   the library. The upstream [v0.8.0 source](https://github.com/orebas/certpolysolve/tree/df4a908952e594baef3dc4cda2652b0aa0e0ce8d)
+   carries the LGPL-3.0-or-later license. The binary archive includes the upstream
+   license files and third-party notices.
+2. **Yggdrasil** is the community repository that reviews recipes and builds
+   releases. Its automation publishes the platform artifacts and registers a
+   generated package named `CertPolySolve_jll`. This loads the right native library
+   and its dependencies. The FLINT 3.6 dependency uses the same `~301.600.0`
+   compatibility series as Nemo 0.58. The loader must bring in Julia's GMP-compatible
+   FLINT before the solver. An arbitrary system FLINT may require missing GMP symbols.
+3. **CertPolySolve.jl** is the Julia API. Only the JLL is a direct runtime dependency.
+   Optional integrations load via package extensions. The project pins native 0.8.0
+   and checks ABI 3. Review both before moving to another native version.
+4. **General** is the registry used by Julia's package manager. After both packages
+   are accepted, users can install with `using Pkg; Pkg.add("CertPolySolve")`.
+   End users on supported platforms do not need CMake, BinaryBuilder, or a compiler.
+
+## Release checklist
+
+- Submit only `C/CertPolySolve/build_tarballs.jl` to Yggdrasil. The preview directory
+  and its local binary are test fixtures. Review the binary audit and test each
+  release target in CI. The native library assumes 64-bit FLINT limbs and threaded
+  FLINT. Check the baseline CPU path on an x86 machine without AVX2.
+- Wait for `CertPolySolve_jll` to appear in General. Confirm the generated UUID,
+  version, and product name against the Julia wrapper. Remove the temporary
+  binary and preview scripts before registering the Julia package.
+- Choose an OSI-approved license for the new Julia wrapper and include it in its
+  repository. The prototype deliberately leaves this legal choice to the owner.
+  Keep native license notices separate. Review the package name, UUID and the
+  supported Julia versions.
+- Run the wrapper tests on Julia 1.10 and current stable using the public JLL on
+  each supported OS. Check a new user environment. Register the wrapper through
+  Registrator and set up TagBot for releases. No submission is part of this preview.
+
+## References
+
+- [Yggdrasil contribution process](https://github.com/JuliaPackaging/Yggdrasil/blob/master/CONTRIBUTING.md)
+- [FLINT build and version mapping](https://github.com/JuliaPackaging/Yggdrasil/blob/master/F/FLINT/build_tarballs.jl)
+- [General registry rules](https://github.com/JuliaRegistries/General#registering-a-package)
+- [Registry maintainers on new JLLs, February 2026](https://discourse.julialang.org/t/135754)
+- [Order of registration, December 2026](https://discourse.julialang.org/t/143687)
+- [Julia package extensions](https://pkgdocs.julialang.org/v1/creating-packages/#Conditional-loading-of-code-in-packages-(Extensions))
+
+For maintainers, use Yggdrasil's `.ci/bb1_project` as the Julia environment
+for `preview/generate.jl` and `preview/registry-test.jl`. The first regenerates
+the local JLL from the built Linux archive. The second uses Julia 1.13's compressed
+General index and a temporary registry to test installation by name. Both the
+test and the interactive preview expand the archive path in a temporary copy
+of the JLL. Neither script publishes a package.

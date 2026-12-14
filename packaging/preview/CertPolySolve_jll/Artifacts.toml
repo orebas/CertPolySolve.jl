@@ -1,0 +1,10 @@
+[[CertPolySolve]]
+arch = "x86_64"
+cxxstring_abi = "cxx11"
+git-tree-sha1 = "dc6255caf8090e3d462698fdce9a6c33d14cd52f"
+libc = "glibc"
+os = "linux"
+
+    [[CertPolySolve.download]]
+    sha256 = "a7ae480f50e600a7f14528cb922a226b4f44addd95113f092a278eabe5160e34"
+    url = "products/CertPolySolve.v0.8.0.x86_64-linux-gnu-cxx11.tar.gz"
