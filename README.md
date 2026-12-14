@@ -5,16 +5,21 @@ exact enclosures. This Julia package wraps [CertPolySolve 0.8.0](https://github.
 
 ## Try the preview
 
-From the repository root, with Julia 1.10 or later on **x86-64 Linux with glibc**, run
+Use Julia 1.10 or newer. The preview includes binaries for **Linux x86-64 and
+ARM64 with glibc** and **Windows x64**. From the checkout, run
 
 ```sh
-julia -i packaging/try.jl
+julia packaging/setup.jl
+julia --project=.preview
 ```
 
-This opens a Julia REPL with `CPS` ready to use. The script creates a temporary
-project, loads the bundled Linux library and downloads its Julia dependencies.
-Run `julia packaging/try.jl --test` from the shell for the full test suite.
-The package and its binary dependency are awaiting registration in General.
+On **Apple silicon or Intel macOS**, use the [local source build](packaging/README.md#macos)
+for the first command. Apple silicon needs the ARM64 Julia download for a native build.
+
+The setup checks a triple root and leaves a reusable project in `.preview/`.
+Use `julia --project=.preview my_script.jl` in later sessions. For a one-off
+REPL on a platform with a bundled binary, run `julia -i packaging/try.jl`.
+Neither package is registered in General yet.
 
 ## First solve
 

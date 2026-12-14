@@ -1,4 +1,14 @@
 [[CertPolySolve]]
+arch = "aarch64"
+cxxstring_abi = "cxx11"
+git-tree-sha1 = "8b12f64ac715ea2a414d27875eed6e82836498a4"
+libc = "glibc"
+os = "linux"
+
+    [[CertPolySolve.download]]
+    sha256 = "c6ca7b7998043516a345c803796ae5ed67122ae06ea5a79b823183b99a13a681"
+    url = "products/CertPolySolve.v0.8.0.aarch64-linux-gnu-cxx11.tar.gz"
+[[CertPolySolve]]
 arch = "x86_64"
 cxxstring_abi = "cxx11"
 git-tree-sha1 = "dc6255caf8090e3d462698fdce9a6c33d14cd52f"
@@ -8,3 +18,12 @@ os = "linux"
     [[CertPolySolve.download]]
     sha256 = "a7ae480f50e600a7f14528cb922a226b4f44addd95113f092a278eabe5160e34"
     url = "products/CertPolySolve.v0.8.0.x86_64-linux-gnu-cxx11.tar.gz"
+[[CertPolySolve]]
+arch = "x86_64"
+cxxstring_abi = "cxx11"
+git-tree-sha1 = "ebf6668d11f5beffecfc765234e39e06c0999e78"
+os = "windows"
+
+    [[CertPolySolve.download]]
+    sha256 = "df66aa0a6abe011fa7ff6a72c17da2e2d9e7bc7fcea6202add12596e90cf10f8"
+    url = "products/CertPolySolve.v0.8.0.x86_64-w64-mingw32-cxx11.tar.gz"

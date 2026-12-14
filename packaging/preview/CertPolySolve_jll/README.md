@@ -16,7 +16,9 @@ The tarballs for `CertPolySolve_jll.jl` have been built from these sources:
 
 `CertPolySolve_jll.jl` is available for the following platforms:
 
+* `Platform("aarch64", "linux"; cxxstring_abi = "cxx11", libc = "glibc")` (`aarch64-linux-gnu-cxx11`)
 * `Platform("x86_64", "linux"; cxxstring_abi = "cxx11", libc = "glibc")` (`x86_64-linux-gnu-cxx11`)
+* `Platform("x86_64", "windows"; cxxstring_abi = "cxx11")` (`x86_64-w64-mingw32-cxx11`)
 
 ## Dependencies
 

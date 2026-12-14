@@ -1,29 +1,58 @@
 # CertPolySolve Julia packaging preview
 
-## Try the preview locally
+## Linux and Windows
 
-The repository contains the wrapper source, a Linux x86-64 glibc binary, and the
-recipe for the native library. From the repository root with Julia 1.10 or later
-on the PATH, run
+Use Julia 1.10 or later and a checkout of this repository. The preview bundles
+the solver for x86-64 and ARM64 Linux with glibc and x64 Windows. Julia downloads
+its ordinary package dependencies on first use. Run from the repository root
 
 ```sh
-julia -i packaging/try.jl
+julia packaging/setup.jl
+julia --project=.preview
 ```
 
-The script uses a temporary environment and the packaged binary. Julia downloads
-its normal dependencies on first use. It prints the roots of x² − 2 and the
-multiplicity of the root of (x − 1)³, then leaves the REPL open.
+For a disposable REPL with `CPS` already imported, run `julia -i packaging/try.jl`.
+Use `julia packaging/try.jl --test` for the full suite including optional integrations.
+
+## macOS
+
+The Yggdrasil recipe targets both Apple silicon and Intel. Until prebuilt Mac
+binaries are available, the preview has an experimental source build. Use a
+current Xcode toolchain with C++20 support, Git and Homebrew. On an M-series Mac
+use native ARM64 Julia and Homebrew. Check that `julia -e 'println(Sys.ARCH)'`
+prints `aarch64`. An Intel Julia process under Rosetta reports `x86_64`.
+
+```sh
+brew install cmake gmp mpfr
+julia packaging/setup.jl --build
+julia --project=.preview
+```
+
+The build checks out the pinned native v0.8.0 commit, uses Homebrew for GMP
+and MPFR headers, and links to Julia's GMP, MPFR and FLINT libraries. It uses
+a local loader in `.preview/native/`. This path exercises the bindings. The
+generated macOS JLL still needs separate testing.
+
+## Use the project
 
 ```julia
+import CertPolySolve as CPS
 CPS.roots([1, 0, 1])
 CPS.roots_with_multiplicities([-1, 3, -3, 1])
 CPS.realroots(BigFloat, [-2, 0, 1]; bits=200)
 CPS.solve([1, -2, 1]).regions
 ```
 
-Use `julia packaging/try.jl --test` to run the test suite. It installs optional
-packages in Julia's test environment. [The API notes](../README.md)
-explain accuracy, output types, extensions and limits.
+The default setup creates an ignored project in `.preview/`. Run scripts with
+`julia --project=.preview path/to/script.jl`. To run the tests after either setup,
+use `julia --project=.preview -e 'using Pkg; Pkg.test("CertPolySolve")'`.
+
+To add both packages to an existing research project, append its directory to
+the setup command, for example `julia packaging/setup.jl ../research` or
+`julia packaging/setup.jl --build ../research` on macOS. This runs `Pkg.develop`
+in **that project**, updating its Project and Manifest. Keep the checkout in
+place. Rerun setup if you move it, change machines or update the binary.
+[The API notes](../README.md) explain accuracy, extensions and limits.
 
 ## How the public installation would work
 
@@ -49,19 +78,19 @@ explain accuracy, output types, extensions and limits.
 ## Release checklist
 
 - Submit only `C/CertPolySolve/build_tarballs.jl` to Yggdrasil. The preview directory
-  and its local binary are test fixtures. Review the binary audit and test each
+  and its local binaries are test fixtures. Review the binary audit and test each
   release target in CI. The native library assumes 64-bit FLINT limbs and threaded
   FLINT. Check the baseline CPU path on an x86 machine without AVX2.
 - Wait for `CertPolySolve_jll` to appear in General. Confirm the generated UUID,
   version, and product name against the Julia wrapper. Remove the temporary
-  binary and preview scripts before registering the Julia package.
+  binaries and preview scripts before registering the Julia package.
 - Choose an OSI-approved license for the new Julia wrapper and include it in its
   repository. The prototype deliberately leaves this legal choice to the owner.
   Keep native license notices separate. Review the package name, UUID and the
   supported Julia versions.
 - Run the wrapper tests on Julia 1.10 and current stable using the public JLL on
   each supported OS. Check a new user environment. Register the wrapper through
-  Registrator and set up TagBot for releases. No submission is part of this preview.
+  Registrator and set up TagBot for releases.
 
 ## References
 
@@ -72,9 +101,12 @@ explain accuracy, output types, extensions and limits.
 - [Order of registration, December 2026](https://discourse.julialang.org/t/143687)
 - [Julia package extensions](https://pkgdocs.julialang.org/v1/creating-packages/#Conditional-loading-of-code-in-packages-(Extensions))
 
-For maintainers, use Yggdrasil's `.ci/bb1_project` as the Julia environment
-for `preview/generate.jl` and `preview/registry-test.jl`. The first regenerates
-the local JLL from the built Linux archive. The second uses Julia 1.13's compressed
-General index and a temporary registry to test installation by name. Both the
-test and the interactive preview expand the archive path in a temporary copy
-of the JLL. Neither script publishes a package.
+## Rebuild the preview
+
+Use Yggdrasil's root Julia project for `preview/generate.jl` and
+`preview/registry-test.jl`. Copy the solver archives and the matching
+`.meta.json` files from BinaryBuilder into `preview/products/`. Leave out the
+build logs. The generator discovers the available targets and updates the
+preview JLL. The registry test uses Julia 1.13's compressed General index
+and a temporary registry to test installation by name. Neither script publishes
+a package.

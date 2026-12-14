@@ -1,16 +1,10 @@
-# Run with julia -i packaging/try.jl. The project and the file URL are temporary.
-using Pkg
-using Base.BinaryPlatforms: HostPlatform, triplet
+# Run with julia -i packaging/try.jl for a disposable Julia project.
 include("preview/local-jll.jl")
 
-startswith(triplet(HostPlatform()), "x86_64-linux-gnu") ||
-    error("This preview has a binary for x86_64 Linux with glibc only.")
 let
-    project = mktempdir()
-    Pkg.activate(project)
-    jll = local_jll(project)
-    src = dirname(@__DIR__)
-    Pkg.develop([Pkg.PackageSpec(path=jll), Pkg.PackageSpec(path=src)])
+    jll = bundled_jll()
+    Pkg.activate(; temp=true)
+    Pkg.develop([Pkg.PackageSpec(path=jll), Pkg.PackageSpec(path=dirname(@__DIR__))])
 end
 
 import CertPolySolve as CPS

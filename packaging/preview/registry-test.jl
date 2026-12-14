@@ -9,7 +9,7 @@ function register_snapshot(source, dir, registry, general)
     snapshot = joinpath(dir, pkg.name)
     mkdir(snapshot)
     for entry in readdir(source)
-        entry in (".git", "Manifest.toml") && continue
+        entry in (".git", ".preview", "Manifest.toml") && continue
         cp(joinpath(source,entry), joinpath(snapshot,entry))
     end
     git = `git -C $snapshot -c user.name=Trial -c user.email=trial@example.invalid`
