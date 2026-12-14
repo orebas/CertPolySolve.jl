@@ -22,7 +22,7 @@ jobs:
           - {runner: ubuntu-24.04, arch: x86_64}
           - {runner: ubuntu-24.04-arm, arch: aarch64}
           - {runner: windows-2025, arch: x86_64}
-          - {runner: macos-15, arch: aarch64}
+          - {runner: macos-26, arch: aarch64}
           - {runner: macos-15-intel, arch: x86_64}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
@@ -35,11 +35,14 @@ jobs:
           version: '1'
       - name: Check the native Julia architecture
         run: julia -e '@show VERSION Sys.MACHINE; @assert Sys.ARCH == :${{ matrix.arch }}'
-      - name: Build with Apple Clang
+      - name: Install the macOS build dependencies
         if: runner.os == 'macOS'
         run: |
-          brew install cmake gmp mpfr
-          julia packaging/setup.jl --build
+          cmake --version
+          brew install gmp mpfr
+      - name: Build with Apple Clang
+        if: runner.os == 'macOS'
+        run: julia packaging/setup.jl --build
       - name: Install the bundled JLL
         if: runner.os != 'macOS'
         run: julia packaging/setup.jl
