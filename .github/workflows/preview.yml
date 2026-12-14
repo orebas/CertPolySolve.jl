@@ -1,5 +1,10 @@
 name: Preview installation
 on:
+  public:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -7,6 +12,8 @@ permissions:
 
 jobs:
   install:
+    # Standard hosted runners use the Actions allowance on private repositories.
+    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
     name: ${{ matrix.runner }}
     strategy:
       fail-fast: false
