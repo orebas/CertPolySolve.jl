@@ -1,0 +1,40 @@
+name: Preview installation
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: x86_64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64}
+          - {runner: windows-2025, arch: x86_64}
+          - {runner: macos-15, arch: aarch64}
+          - {runner: macos-15-intel, arch: x86_64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9 # v2
+        with:
+          version: '1'
+      - name: Check the native Julia architecture
+        run: julia -e '@show VERSION Sys.MACHINE; @assert Sys.ARCH == :${{ matrix.arch }}'
+      - name: Build with Apple Clang
+        if: runner.os == 'macOS'
+        run: |
+          brew install cmake gmp mpfr
+          julia packaging/setup.jl --build
+      - name: Install the bundled JLL
+        if: runner.os != 'macOS'
+        run: julia packaging/setup.jl
+      - name: Test in a new process
+        run: julia --project=.preview -e 'using Pkg; Pkg.test("CertPolySolve")'
