@@ -31,6 +31,29 @@ CPS.roots(BigFloat, a; bits=200)  # choose the component type explicitly
 reports one pair per distinct root. Both represent roots numerically, so two distinct
 roots can round to the same number. Never infer multiplicity by grouping rounded values.
 
+## Compare root solvers
+
+Run [the Wilkinson example](examples/wilkinson.jl) in a temporary Julia project
+from the repository root. It downloads the comparison packages on first use.
+
+```sh
+julia examples/wilkinson.jl --preview
+```
+
+The script expands `(x - 1) ⋯ (x - n)` in `BigInt` for degrees 10, 15 and 20.
+It rounds the coefficients once to `Float64`. At degree 20, even an ideal solver
+will see a root move by about 0.000619. The two error columns separate these effects.
+
+- `max |z-ref|` compares the returned roots to 512-bit bisection on the supplied
+  polynomial. Only bisection gets a bracket around each integer.
+- `max |z-k|` compares them to the original integers. The final control row uses
+  the exact input, so both columns use those integers as the reference.
+
+Roots are paired by increasing real part. Errors include the imaginary component.
+Times are medians of 11 calls after warm-up, including input and output conversions
+inside each call. Solvers differ in precision and guarantees. The BigFloat rows
+still start with the rounded coefficients.
+
 ## Exact inputs and certified results
 
 Coefficients can be integers, rational numbers, finite Julia binary floats, or complex
