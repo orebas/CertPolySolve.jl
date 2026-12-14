@@ -54,6 +54,32 @@ in **that project**, updating its Project and Manifest. Keep the checkout in
 place. Rerun setup if you move it, change machines or update the binary.
 [The API notes](../README.md) explain accuracy, extensions and limits.
 
+## Native library and licenses
+
+The [MIT License](../LICENSE) covers the original Julia bindings. The generated
+[JLL wrapper](preview/CertPolySolve_jll/LICENSE) carries its own MIT notice.
+The native CertPolySolve 0.8.0 shared library is copyright © 2026 Oren Bassik
+and distributed under LGPL-3.0-or-later. The [build recipe](C/CertPolySolve/build_tarballs.jl)
+pins the [corresponding source](https://github.com/orebas/certpolysolve/tree/df4a908952e594baef3dc4cda2652b0aa0e0ce8d).
+Each [binary archive](preview/products/) includes the GNU GPL and LGPL texts
+(`COPYING` and `COPYING.LESSER`) and third-party notices under
+`share/licenses/CertPolySolve/`. Dependencies retain their own licenses.
+
+To use a compatible build with the bundled JLL, add the following entry to
+`LocalPreferences.toml` beside your active project's `Project.toml`. For the
+default preview this is `.preview/LocalPreferences.toml`. Use the absolute
+path to your shared library and restart Julia.
+
+```toml
+[CertPolySolve_jll]
+libcertpolysolve_path = "/absolute/path/to/libcertpolysolve.so"
+```
+
+The replacement must provide C ABI 3 and work with the same FLINT, GMP and
+MPFR libraries. On Windows use the path to the DLL, with forward slashes.
+For the local macOS source build, the loader uses the dylib under
+`.preview/native/<machine>/CertPolySolve_jll/lib/` directly.
+
 ## How the public installation would work
 
 1. **BinaryBuilder** compiles the pinned C++ source into a shared library for each
@@ -84,10 +110,8 @@ place. Rerun setup if you move it, change machines or update the binary.
 - Wait for `CertPolySolve_jll` to appear in General. Confirm the generated UUID,
   version, and product name against the Julia wrapper. Remove the temporary
   binaries and preview scripts before registering the Julia package.
-- Choose an OSI-approved license for the new Julia wrapper and include it in its
-  repository. The prototype deliberately leaves this legal choice to the owner.
-  Keep native license notices separate. Review the package name, UUID and the
-  supported Julia versions.
+- Keep the Julia MIT license and native license notices separate. Review the
+  package name, UUID and supported Julia versions.
 - Run the wrapper tests on Julia 1.10 and current stable using the public JLL on
   each supported OS. Check a new user environment. Register the wrapper through
   Registrator and set up TagBot for releases.

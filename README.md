@@ -132,3 +132,14 @@ The [packaging notes](packaging/README.md) cover the BinaryBuilder recipe, the
 temporary `CertPolySolve_jll` and the steps to registration. No environment
 variable or system FLINT installation is required. This preview covers coefficient inputs.
 SciML solver dispatch, automatic differentiation, and formal proof export remain open.
+
+## Licensing
+
+The Julia bindings are copyright © 2026 Oren Bassik and distributed under the
+[MIT License](LICENSE).
+
+The bindings dynamically load the native CertPolySolve library, which is
+licensed under [LGPL-3.0-or-later](https://github.com/orebas/certpolysolve/blob/v0.8.0/COPYING.LESSER).
+The preview includes native binaries. See the [packaging notes](packaging/README.md#native-library-and-licenses)
+for their source, build recipe, license notices and instructions for using
+a replacement library.
